@@ -1,0 +1,12 @@
+[
+  { "q": "recreational sports league acquisition", "tag": "Recreational sports" },
+  { "q": "indoor padel OR pickleball court facility", "tag": "Sports facilities" },
+  { "q": "sports facility OR golf simulator business Canada", "tag": "Sports facilities" },
+  { "q": "sports technology startup acquisition", "tag": "Sports technology" },
+  { "q": "sports media OR live events company acquired", "tag": "Sports media" },
+  { "q": "SaaS company acquisition small business", "tag": "Software" },
+  { "q": "consumer packaged goods brand acquired", "tag": "Consumer goods" },
+  { "q": "membership business OR fitness studio franchise Canada", "tag": "Membership" },
+  { "q": "janitorial OR commercial cleaning company acquisition Canada", "tag": "Cleaning services" },
+  { "q": "private equity small business acquisitions Canada", "tag": "Deal market" }
+]
