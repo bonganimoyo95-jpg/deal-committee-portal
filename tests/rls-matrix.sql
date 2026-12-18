@@ -9,7 +9,7 @@
 
 create or replace function public.run_rls_matrix()
 returns table (check_name text, expected text, actual text, pass boolean)
-language plpgsql security definer set search_path = public as $$
+language plpgsql set search_path = public as $$
 declare
   admin_id uuid;
   outsider_id uuid := gen_random_uuid();
