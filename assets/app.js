@@ -1,5 +1,6 @@
 // Investment committee portal. Plain ES module, no build step.
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
+import { computeMetrics } from "./finance.js";
 
 const cfg = window.PORTAL_CONFIG || {};
 const app = document.getElementById("app");
@@ -106,21 +107,11 @@ function viewMessage(title, body) {
 
 /* ---------- Money and scoring ---------- */
 
+// Calculations live in assets/finance.js (M6). Invalid terms fall back to empty figures.
 function metrics(d) {
-  const price = Number(d.asking_price) || 0;
-  const sde = Number(d.sde) || 0;
-  const r = thresholds.rate / 100 / 12;
-  const n = thresholds.term * 12;
-  const loan = price * thresholds.ltv / 100;
-  const monthly = r > 0 ? loan * r / (1 - Math.pow(1 + r, -n)) : (n > 0 ? loan / n : 0);
-  const annualDebt = monthly * 12;
-  return {
-    multiple: sde > 0 ? price / sde : null,
-    loan,
-    equity: price - loan,
-    annualDebt,
-    dscr: annualDebt > 0 && sde > 0 ? sde / annualDebt : null
-  };
+  const r = computeMetrics({ price: d.asking_price, sde: d.sde }, thresholds);
+  if (!r.ok) return { multiple: null, loan: null, equity: null, annualDebt: null, dscr: null, meetsDscr: null };
+  return r;
 }
 
 function scoreTotal(factors) {
