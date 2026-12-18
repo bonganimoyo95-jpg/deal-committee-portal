@@ -190,48 +190,66 @@ alter table public.scores enable row level security;
 alter table public.news_items enable row level security;
 alter table public.settings enable row level security;
 
+drop policy if exists invites_admin on public.invites;
 create policy invites_admin on public.invites
   for all using (public.is_admin()) with check (public.is_admin());
 
+drop policy if exists members_read on public.members;
 create policy members_read on public.members
   for select using (id = auth.uid() or public.is_approved());
+drop policy if exists members_update_own on public.members;
 create policy members_update_own on public.members
   for update using (id = auth.uid()) with check (id = auth.uid());
+drop policy if exists members_update_admin on public.members;
 create policy members_update_admin on public.members
   for update using (public.is_admin()) with check (public.is_admin());
 
+drop policy if exists deals_read on public.deals;
 create policy deals_read on public.deals
   for select using (public.is_approved());
+drop policy if exists deals_insert on public.deals;
 create policy deals_insert on public.deals
   for insert with check (public.is_approved() and created_by = auth.uid());
+drop policy if exists deals_update on public.deals;
 create policy deals_update on public.deals
   for update using (public.is_approved()) with check (public.is_approved());
+drop policy if exists deals_delete on public.deals;
 create policy deals_delete on public.deals
   for delete using (public.is_admin());
 
+drop policy if exists contacts_read on public.deal_contacts;
 create policy contacts_read on public.deal_contacts
   for select using (public.is_approved());
+drop policy if exists contacts_insert on public.deal_contacts;
 create policy contacts_insert on public.deal_contacts
   for insert with check (public.is_approved());
+drop policy if exists contacts_update on public.deal_contacts;
 create policy contacts_update on public.deal_contacts
   for update using (public.is_approved()) with check (public.is_approved());
+drop policy if exists contacts_delete on public.deal_contacts;
 create policy contacts_delete on public.deal_contacts
   for delete using (public.is_admin());
 
 -- Blind scoring: you always see your own scores. Others' scores appear only once the deal is revealed.
+drop policy if exists scores_read on public.scores;
 create policy scores_read on public.scores
   for select using (member_id = auth.uid() or (public.is_approved() and public.revealed(deal_id)));
+drop policy if exists scores_insert on public.scores;
 create policy scores_insert on public.scores
   for insert with check (member_id = auth.uid() and public.is_approved());
+drop policy if exists scores_update_draft on public.scores;
 create policy scores_update_draft on public.scores
   for update using (member_id = auth.uid() and submitted_at is null) with check (member_id = auth.uid());
 
 -- News is written by the scheduled job using the service role key, which bypasses these rules.
+drop policy if exists news_read on public.news_items;
 create policy news_read on public.news_items
   for select using (public.is_approved());
 
+drop policy if exists settings_read on public.settings;
 create policy settings_read on public.settings
   for select using (public.is_approved());
+drop policy if exists settings_admin on public.settings;
 create policy settings_admin on public.settings
   for all using (public.is_admin()) with check (public.is_admin());
 
