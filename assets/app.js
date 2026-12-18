@@ -142,6 +142,21 @@ function queueRoute() {
   queue = queue.then(route).catch(fail);
 }
 
+// When a sign-in is refused (for example, an uninvited Google account), Supabase returns
+// to this page with an error description. Show it once, then clean the address bar.
+function reportAuthError() {
+  const params = new URLSearchParams(location.search);
+  const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
+  const desc = params.get("error_description") || hash.get("error_description");
+  if (!desc) return;
+  const text = desc.replace(/\+/g, " ");
+  const invited = /not been invited/i.test(text);
+  toast(invited
+    ? "This account isn't on the invite list. Ask a committee admin to invite it."
+    : "Sign-in was not completed. Try again.");
+  history.replaceState(null, "", location.pathname);
+}
+
 function boot() {
   if (!cfg.SUPABASE_URL || cfg.SUPABASE_URL.includes("YOUR-PROJECT")) {
     view(card("Setup needed", el("p", { text: "Add your Supabase URL and anon key in assets/config.js. The README has the steps." })));
@@ -154,6 +169,7 @@ function boot() {
   });
   window.addEventListener("hashchange", queueRoute);
   signOutBtn.addEventListener("click", () => supabase.auth.signOut());
+  reportAuthError();
   (async () => {
     const { data } = await supabase.auth.getSession();
     session = data.session;
@@ -206,7 +222,13 @@ function viewSignIn() {
 
   google.addEventListener("click", async () => {
     const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: here } });
-    if (error) fail(error);
+    if (error) {
+      const msg = (error.message || "").toLowerCase();
+      const notEnabled = msg.includes("provider") || msg.includes("unsupported") || msg.includes("disabled");
+      toast(notEnabled
+        ? "Google sign-in isn't turned on yet. Use the email link for now."
+        : "Google sign-in could not start. Try the email link.");
+    }
   });
 
   view(el("section", { class: "card narrow" },
